@@ -19,6 +19,7 @@ class ProductFactory extends Factory
         return [
             'name' => ucfirst(fake()->words(3, true)),
             'description' => fake()->sentence(10),
+            'category' => fake()->randomElement(['Электроника', 'Аксессуары', 'Бытовая техника']),
             'price' => fake()->randomFloat(2, 199, 99999),
         ];
     }
