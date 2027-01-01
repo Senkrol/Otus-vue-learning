@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
@@ -18,6 +19,10 @@ Route::get('/', function () {
 Route::get('/products', [ProductController::class, 'index'])
     ->middleware(['auth', 'verified'])
     ->name('products');
+
+Route::get('/cart', [CartController::class, 'index'])
+    ->middleware(['auth', 'verified'])
+    ->name('cart');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

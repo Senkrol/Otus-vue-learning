@@ -1,49 +1,84 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
-import { Head } from '@inertiajs/vue3';
+import ProductCard from '@/Components/ProductCard.vue';
+import ProductFilters from '@/Components/Filters/ProductFilters.vue';
+import { Head, router } from '@inertiajs/vue3';
+import { computed, reactive } from 'vue';
 
-defineProps({
+const props = defineProps({
     products: {
         type: Array,
         required: true,
     },
+    categories: {
+        type: Array,
+        default: () => [],
+    },
+    filters: {
+        type: Object,
+        default: () => ({}),
+    },
 });
 
-const formatPrice = (price) =>
-    new Intl.NumberFormat('ru-RU', {
-        style: 'currency',
-        currency: 'RUB',
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 2,
-    }).format(price);
+const emptyFilters = {
+    search: '',
+    category: '',
+    price_from: '',
+    price_to: '',
+};
+
+const draft = reactive({ ...emptyFilters, ...props.filters });
+
+const hasActiveFilters = computed(() =>
+    ['search', 'category', 'price_from', 'price_to'].some((key) => (props.filters[key] ?? '') !== '')
+);
+
+const applyFilters = () => {
+    const params = {};
+    for (const [key, value] of Object.entries(draft)) {
+        const normalized = typeof value === 'string' ? value.trim() : value;
+        if (normalized !== '') {
+            params[key] = normalized;
+        }
+    }
+
+    // без preserveState страница после применения пересоздаётся, и draft снова берётся из filters
+    router.get(route('products'), params, {
+        preserveScroll: true,
+        replace: true,
+    });
+};
+
+const resetFilters = () => {
+    Object.assign(draft, emptyFilters);
+    applyFilters();
+};
 </script>
 
 <template>
+
     <Head title="Товары" />
 
     <AuthenticatedLayout>
-        <template #header>
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">Товары</h2>
-        </template>
-
         <div class="py-12">
             <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+                <ProductFilters
+                    v-model:search="draft.search"
+                    v-model:category="draft.category"
+                    v-model:price-from="draft.price_from"
+                    v-model:price-to="draft.price_to"
+                    class="mb-6"
+                    :categories="categories"
+                    @apply="applyFilters"
+                    @reset="resetFilters"
+                />
+
                 <p v-if="products.length === 0" class="text-gray-600">
-                    Товаров пока нет.
+                    {{ hasActiveFilters ? 'По заданным фильтрам ничего не найдено.' : 'Товаров пока нет.' }}
                 </p>
 
                 <div v-else class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                    <article
-                        v-for="product in products"
-                        :key="product.id"
-                        class="flex flex-col bg-white overflow-hidden shadow-sm sm:rounded-lg p-6"
-                    >
-                        <h3 class="font-semibold text-lg text-gray-900">{{ product.name }}</h3>
-
-                        <p class="mt-2 flex-1 text-sm text-gray-600">{{ product.description }}</p>
-
-                        <p class="mt-4 font-semibold text-gray-900">{{ formatPrice(product.price) }}</p>
-                    </article>
+                    <ProductCard v-for="product in products" :key="product.id" :product="product" />
                 </div>
             </div>
         </div>
