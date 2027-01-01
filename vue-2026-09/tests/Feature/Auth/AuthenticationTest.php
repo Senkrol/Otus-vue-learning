@@ -27,7 +27,7 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('products', absolute: false));
     }
 
     public function test_users_can_authenticate_with_username(): void
@@ -40,7 +40,7 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->assertAuthenticatedAs($user);
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('products', absolute: false));
     }
 
     public function test_users_can_not_authenticate_with_unknown_username(): void
